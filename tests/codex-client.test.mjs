@@ -168,6 +168,23 @@ test("CLI forwards model and effort and records run ID, timing and token usage",
   assert.equal(r.tokenUsage.total.totalTokens, 123);
   assert.equal(r.metrics.promptBytes, 2);
   assert.ok(r.metrics.totalMs >= r.metrics.turnMs);
+  // No --service-tier: the key is not sent at all (deepEqual above), and
+  // metrics hold what the server reported, with the turn's effort override.
+  assert.equal(r.metrics.model, "test-model");
+  assert.equal(r.metrics.effort, "low");
+  assert.equal(r.metrics.serviceTier, null);
+});
+
+test("CLI forwards service tier on start and resume and records the server's effective settings", async () => {
+  const promptFile = tmp("p.txt"); fs.writeFileSync(promptFile, "hi");
+  for (const resume of [[], ["--resume", "thread-xyz"]]) {
+    const out = tmp("o.json");
+    await run(process.execPath, [CLIENT, "turn", "--prompt-file", promptFile, "--out", out, "--service-tier", "fast", ...resume],
+      { env: fakeEnv({ FAKE_ECHO_OPTIONS: "1" }) });
+    const r = JSON.parse(fs.readFileSync(out));
+    assert.equal(JSON.parse(r.text).serviceTier, "fast");
+    assert.deepEqual([r.metrics.model, r.metrics.effort, r.metrics.serviceTier], ["fake-default", "medium", "priority"]);
+  }
 });
 
 test("bundled evaluation rejects parseable JSON that violates its contract", async () => {

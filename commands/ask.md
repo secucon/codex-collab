@@ -23,4 +23,4 @@ Ask Codex the user's question in a read-only sandbox, then present its answer.
 
 4. Read <dir>/answer.json. Require status === "completed" and the expected runId; otherwise report the error and stop. Present text under a "Codex" heading. Optionally add your own view, clearly attributed to Claude.
 
-Never use workspace-write for ask. If the user selects a model or reasoning effort, pass --model / --effort.
+Never use workspace-write for ask. If the user selects a model, reasoning effort or speed tier, pass --model / --effort / --service-tier. The result's metrics record the model, effort and service tier the server applied; report those, not the requested values.

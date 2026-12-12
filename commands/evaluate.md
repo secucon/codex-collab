@@ -27,4 +27,4 @@ Use the codex-orchestrator agent to cross-verify $ARGUMENTS.
 
 5. Read <dir>/eval.json. Require status === "completed", the expected runId, and non-null structured. On failure, report the error and stop. Otherwise compare with your saved blind analysis. Present each model's findings and their agreement/disagreement, and save <dir>/report.md.
 
-If the user selects a model or reasoning effort, pass --model / --effort.
+If the user selects a model, reasoning effort or speed tier, pass --model / --effort / --service-tier. The result's metrics record the model, effort and service tier the server applied; report those, not the requested values.

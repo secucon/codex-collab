@@ -49,7 +49,13 @@ Existing boolean-only debate artifacts do not establish consensus with the new p
 
 ## Performance controls
 
-`codex-client.mjs turn` and `workflow.mjs round` accept `--model` and `--effort`. Results record connection, thread start/resume and turn durations, total time through result creation (excluding shutdown), prompt bytes and server-reported token usage. Token usage is null when the server does not report it; it is not a billing estimate.
+`codex-client.mjs turn` and `workflow.mjs round` accept `--model`, `--effort` and `--service-tier` (e.g. `--model gpt-6.3-astra --effort xhigh --service-tier fast`). Values pass through unvalidated, so effort levels a new model adds work without a plugin update. Without them, `~/.codex/config.toml` decides.
+
+`metrics.model`, `metrics.effort` and `metrics.serviceTier` record what the server applied, config defaults included, not what was requested. Check them: Codex reports `fast` as `priority`, and a tier it does not know comes back `null` (standard speed) instead of failing.
+
+If a newly released model is rejected as "not supported when using Codex with a ChatGPT account", upgrade the CLI (`npm install -g @openai/codex@latest`) before suspecting the login: the server offers each CLI version its own model list. GPT-6.3 Astra was refused on 0.174.0 and works on 0.177.3.
+
+Results also record connection, thread start/resume and turn durations, total time through result creation (excluding shutdown), prompt bytes and server-reported token usage. Token usage is null when the server does not report it; it is not a billing estimate.
 
 Resumed debate prompts send the new candidate instead of repeating Codex's previous replies. Each round still starts a fresh app-server process, and evaluation remains sequential. Measure the recorded timings before adding a persistent connection or parallel evaluation.
 

@@ -35,9 +35,9 @@ export async function cmdTurn(opts) {
     const outputSchema = opts.schema ? strictifySchema(JSON.parse(fs.readFileSync(opts.schema, "utf8"))) : null;
     client = await CodexAppServerClient.connect(process.cwd(), serverOverride());
     const connected = performance.now();
-    const threadId = opts.resume
-      ? await client.resumeThread(opts.resume, { sandbox, model: opts.model ?? null })
-      : await client.startThread({ sandbox, model: opts.model ?? null });
+    const threadOptions = { sandbox, model: opts.model ?? null, serviceTier: opts["service-tier"] ?? null };
+    const threadId = opts.resume ? await client.resumeThread(opts.resume, threadOptions) : await client.startThread(threadOptions);
+    const applied = client.threadSettings;
     const ready = performance.now();
     const res = await client.runTurn(threadId, { prompt, outputSchema, effort: opts.effort ?? null });
     if (opts.schema) {
@@ -49,7 +49,10 @@ export async function cmdTurn(opts) {
     }
     const result = { runId: opts["run-id"] ?? null, threadId, ...res, metrics: {
       connectMs: connected - started, threadMs: ready - connected, turnMs: performance.now() - ready,
-      totalMs: performance.now() - started, promptBytes: Buffer.byteLength(prompt), model: opts.model ?? null, effort: opts.effort ?? null,
+      totalMs: performance.now() - started, promptBytes: Buffer.byteLength(prompt),
+      // What the server applied, not merely what was requested. effort is a
+      // per-turn override, so the request wins over the thread's default.
+      model: applied.model ?? opts.model ?? null, effort: opts.effort ?? applied.reasoningEffort, serviceTier: applied.serviceTier,
     } };
     fs.writeFileSync(opts.out, JSON.stringify(result, null, 2));
     return result;
@@ -90,7 +93,7 @@ async function cmdCheck(opts) {
 async function main() {
   const [sub, ...rest] = process.argv.slice(2);
   if (sub === "turn") {
-    await cmdTurn(parseArgs(rest, { flags: [], values: ["sandbox", "prompt-file", "schema", "resume", "out", "model", "effort", "run-id"] }));
+    await cmdTurn(parseArgs(rest, { flags: [], values: ["sandbox", "prompt-file", "schema", "resume", "out", "model", "effort", "service-tier", "run-id"] }));
   } else if (sub === "check") {
     await cmdCheck(parseArgs(rest, { flags: [], values: ["out"] }));
   } else {

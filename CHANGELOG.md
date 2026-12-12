@@ -2,6 +2,20 @@
 
 **English** | [한국어](CHANGELOG.ko.md)
 
+## 3.2.0 — 2026-12-12
+
+### Added
+- `--service-tier` on `codex-client.mjs turn` and `workflow.mjs round`, sent on
+  thread start and resume. It is omitted unless given, so older CLIs are
+  unaffected.
+
+### Changed
+- `metrics.model` and `metrics.effort` now record what the server applied
+  rather than the requested value (previously null when no flag was passed).
+  New `metrics.serviceTier`. Verified live against GPT-6.3 Astra on Codex CLI
+  0.177.3.
+- Descriptions no longer name a GPT version; the plugin is model-agnostic.
+
 ## 3.1.2 — 2026-11-20
 
 ### Changed

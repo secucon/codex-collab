@@ -25,7 +25,7 @@ You orchestrate cross-model collaboration. Attribute each model's findings separ
    node "${CLAUDE_PLUGIN_ROOT}/scripts/workflow.mjs" round --dir "<dir>"
    ```
 
-   Node builds the Codex prompt, resumes the thread, validates the result, scores consensus and saves the round before deciding whether to stop. It prevents concurrent rounds and enforces a five-round maximum. Optional --model and --effort select Codex settings; use the same settings throughout a debate unless the user requests a change.
+   Node builds the Codex prompt, resumes the thread, validates the result, scores consensus and saves the round before deciding whether to stop. It prevents concurrent rounds and enforces a five-round maximum. Optional --model, --effort and --service-tier select Codex settings; use the same settings throughout a debate unless the user requests a change.
 
 4. If the command fails, STOP and report the error. Do not delete a lock, retry an uncertain turn, or advance the state manually. If status is completed, report the outcome. A cap stop is not consensus.
 

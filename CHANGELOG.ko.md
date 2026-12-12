@@ -2,6 +2,19 @@
 
 [English](CHANGELOG.md) | **한국어**
 
+## 3.2.0 — 2026-12-12
+
+### 추가
+- `codex-client.mjs turn`과 `workflow.mjs round`에 `--service-tier`를 추가했습니다.
+  스레드 시작과 재개 때 전달합니다. 지정하지 않으면 보내지 않으므로 이전 CLI에는
+  영향이 없습니다.
+
+### 변경
+- `metrics.model`과 `metrics.effort`는 이제 요청한 값이 아니라 서버가 적용한 값을
+  기록합니다(이전에는 옵션을 주지 않으면 null). `metrics.serviceTier`를 새로
+  기록합니다. Codex CLI 0.177.3의 GPT-6.3 Astra로 실제 확인했습니다.
+- 설명에서 GPT 버전 표기를 뺐습니다. 플러그인은 모델에 중립입니다.
+
 ## 3.1.2 — 2026-11-20
 
 ### 변경
