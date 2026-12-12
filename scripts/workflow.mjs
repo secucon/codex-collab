@@ -51,7 +51,7 @@ export async function debateRound(dir, options = {}) {
       sandbox: "read-only", "prompt-file": `${prefix}-prompt.txt`,
       schema: fileURLToPath(new URL("../schemas/position.json", import.meta.url)),
       out: `${prefix}-codex.json`, resume: state.threadId, "run-id": state.runId,
-      model: options.model, effort: options.effort,
+      model: options.model, effort: options.effort, "service-tier": options["service-tier"],
     });
     const codexVote = normalizePositionVote(codex.structured, id);
     const warnings = { claude: claudeVote.warnings, codex: codexVote.warnings };
@@ -88,7 +88,7 @@ export async function debateRound(dir, options = {}) {
 
 async function main() {
   const [command, ...args] = process.argv.slice(2);
-  const opts = parseArgs(args, { values: ["kind", "dir", "model", "effort"] });
+  const opts = parseArgs(args, { values: ["kind", "dir", "model", "effort", "service-tier"] });
   if (command === "init") console.log(JSON.stringify(initRun(opts.kind)));
   else if (command === "round") console.log(JSON.stringify(await debateRound(opts.dir, opts)));
   else throw new Error("usage: workflow.mjs init --kind ask|evaluate|debate OR round --dir <run-directory>");

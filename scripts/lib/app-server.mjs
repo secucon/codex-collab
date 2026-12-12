@@ -149,14 +149,18 @@ export class CodexAppServerClient {
     if (this._turnWaiter) { const w = this._turnWaiter; this._turnWaiter = null; w.reject(err ?? new Error("app-server closed")); }
   }
 
-  async startThread({ sandbox = "read-only", model = null } = {}) {
-    const res = await this._request("thread/start", {
-      cwd: this.cwd, model, approvalPolicy: "never", sandbox, serviceName: "codex-collab", ephemeral: false
-    });
-    return res.thread.id;
+  // serviceTier is sent only when chosen, so older CLIs never see the key.
+  // The server answers with the settings it actually applied (config defaults
+  // included); an unknown tier comes back null rather than as an error.
+  async startThread({ sandbox = "read-only", model = null, serviceTier = null } = {}) {
+    return this._openThread("thread/start", { serviceName: "codex-collab", ephemeral: false }, { sandbox, model, serviceTier });
   }
-  async resumeThread(threadId, { sandbox = "read-only", model = null } = {}) {
-    const res = await this._request("thread/resume", { threadId, cwd: this.cwd, model, approvalPolicy: "never", sandbox });
+  async resumeThread(threadId, { sandbox = "read-only", model = null, serviceTier = null } = {}) {
+    return this._openThread("thread/resume", { threadId }, { sandbox, model, serviceTier });
+  }
+  async _openThread(method, extra, { sandbox, model, serviceTier }) {
+    const res = await this._request(method, { ...extra, cwd: this.cwd, model, approvalPolicy: "never", sandbox, ...(serviceTier ? { serviceTier } : {}) });
+    this.threadSettings = { model: res.model ?? null, reasoningEffort: res.reasoningEffort ?? null, serviceTier: res.serviceTier ?? null };
     return res.thread.id;
   }
   async runTurn(threadId, { prompt, outputSchema = null, effort = null, turnTimeoutMs = null }) {

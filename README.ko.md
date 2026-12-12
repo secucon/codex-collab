@@ -49,7 +49,13 @@ Claude Code에서:
 
 ## 성능 설정
 
-`codex-client.mjs turn`과 `workflow.mjs round`에 `--model`, `--effort`를 지정할 수 있습니다. 결과에는 연결·스레드 시작/재개·턴 소요시간, 결과 생성까지의 총시간(종료 처리 제외), 프롬프트 바이트 수, 서버가 보고한 토큰 사용량을 기록합니다. 토큰 사용량이 제공되지 않으면 null이며, 요금 추정치는 아닙니다.
+`codex-client.mjs turn`과 `workflow.mjs round`에 `--model`, `--effort`, `--service-tier`를 지정할 수 있습니다(예: `--model gpt-6.3-astra --effort xhigh --service-tier fast`). 값은 검증 없이 그대로 전달하므로, 새 모델이 추가한 추론 수준도 플러그인을 고치지 않고 쓸 수 있습니다. 지정하지 않으면 `~/.codex/config.toml`을 따릅니다.
+
+`metrics.model`, `metrics.effort`, `metrics.serviceTier`에는 요청한 값이 아니라 서버가 실제로 적용한 값(config 기본값 포함)을 기록합니다. 이 값을 확인하십시오. Codex는 `fast`를 `priority`로 보고하고, 모르는 등급은 오류 없이 `null`(표준 속도)로 돌려줍니다.
+
+새로 나온 모델이 "not supported when using Codex with a ChatGPT account"로 거부되면 로그인보다 CLI 버전을 먼저 올리십시오(`npm install -g @openai/codex@latest`). 서버는 CLI 버전마다 다른 모델 목록을 줍니다. GPT-6.3 Astra는 0.174.0에서 거부되었고 0.177.3에서 동작합니다.
+
+결과에는 또 연결·스레드 시작/재개·턴 소요시간, 결과 생성까지의 총시간(종료 처리 제외), 프롬프트 바이트 수, 서버가 보고한 토큰 사용량을 기록합니다. 토큰 사용량이 제공되지 않으면 null이며, 요금 추정치는 아닙니다.
 
 재개하는 토론 프롬프트는 Codex의 이전 답변을 반복하지 않고 새 후보 합의안을 전달합니다. 현재는 라운드마다 서버를 새로 시작하며 평가도 순차 실행합니다. 연결 재사용과 병렬 평가는 기록된 시간을 측정한 뒤 도입할 수 있습니다.
 

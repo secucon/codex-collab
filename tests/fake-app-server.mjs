@@ -50,7 +50,10 @@ rl.on("line", (line) => {
     if (process.env.FAKE_REQUIRE_RESUME && msg.method !== "thread/resume") return send({ id: msg.id, error: { message: "expected thread/resume" } });
     threadOptions = msg.params;
     const id = msg.params.threadId ?? `thread-${++threadSeq}`;
-    return send({ id: msg.id, result: { thread: { id } } });
+    // Like the real server: report the effective settings, mapping the "fast"
+    // alias to its tier id and dropping an unknown tier to null.
+    return send({ id: msg.id, result: { thread: { id }, model: msg.params.model ?? "fake-default", reasoningEffort: "medium",
+      serviceTier: ["fast", "priority"].includes(msg.params.serviceTier) ? "priority" : null } });
   }
   if (msg.method === "turn/start") {
     if (process.env.FAKE_EXIT_ON_TURN) {
@@ -71,7 +74,7 @@ rl.on("line", (line) => {
       send({ method: "item/completed", params: { threadId: "other", turnId, item: { type: "agentMessage", text: "wrong" } } });
       send({ method: "turn/completed", params: { threadId, turn: { id: "old-turn", status: "interrupted" } } });
     }
-    const text = process.env.FAKE_ECHO_OPTIONS ? JSON.stringify({ model: threadOptions.model, sandbox: threadOptions.sandbox, effort: msg.params.effort })
+    const text = process.env.FAKE_ECHO_OPTIONS ? JSON.stringify({ model: threadOptions.model, sandbox: threadOptions.sandbox, serviceTier: threadOptions.serviceTier, effort: msg.params.effort })
       : process.env.FAKE_ECHO_SCHEMA ? JSON.stringify(msg.params.outputSchema)
       : process.env.FAKE_STRUCTURED ?? process.env.FAKE_TURN_TEXT ?? "ok";
     const finish = (answer = text) => {
