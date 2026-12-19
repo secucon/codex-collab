@@ -16,6 +16,12 @@ read-only in a fresh temporary directory with no project editing task.
 - Observed `turn/completed`: string thread/turn IDs, `status: "completed"`.
 - Observed `thread/tokenUsage/updated`.
 
+## Recorded result — 2026-12-19
+
+- Codex CLI: 0.179.0, model `gpt-6.3-astra`, service tier `priority`.
+- Same outcome and event shapes as the 2026-09-10 run: both rounds completed,
+  round 2 resumed the same thread, consensus true.
+
 The script writes sanitized field shapes to `protocol-events.json` alongside the
 round artifacts and prints their directory. It does not print credentials.
 
